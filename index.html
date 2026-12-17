@@ -36,12 +36,12 @@ table{width:100%;border-collapse:collapse}td,th{padding:8px 10px;border-bottom:1
 <body>
 <main>
 <header><div><h1>GPA Simulator</h1><div class="mute" id="count"></div></div>
-<div class="bar"><button data-s="0">Thang Loại 1</button><button data-s="1">Thang Loại 2</button><button id="tbl">Bảng quy đổi</button><button id="reset">Khôi phục gốc</button></div></header>
+<div class="bar"><button id="tbl">Bảng quy đổi</button><button id="reset">Khôi phục gốc</button></div></header>
 <div class="card" id="conv" hidden></div>
 <div class="bar">
 <label>Học kỳ<select id="ky"></select></label>
 <label>Mục tiêu áp dụng cho<select id="mode"><option value="ky">GPA riêng kỳ này</option><option value="tl">GPA tích lũy đến kỳ này</option></select></label>
-<label>Cách gợi ý<select id="plan"><option value="0">Học đều các môn</option><option value="1">Dồn sức vào môn dễ</option><option value="2">Ít môn phải đạt A nhất</option></select></label>
+<label>Cách gợi ý<select id="plan"><option value="0">Học đều các môn</option><option value="1" selected>Dồn sức vào môn dễ</option><option value="2">Ít môn phải đạt A nhất</option></select></label>
 <label>Thấp nhất chấp nhận<select id="floor"></select></label></div>
 <div class="kpis">
 <div class="card kpi">GPA hiện tại của kỳ<b id="cur"></b><span class="mute" id="curn"></span></div>
@@ -65,14 +65,14 @@ const D=[
 "Thực tập doanh nghiệp|7|;Đồ án tốt nghiệp|8|"
 ].map(s=>s.split(';').map(m=>{const[n,c,d]=m.split('|');return{n,c:+c,d,k:'1'}}));
 const L=['F','D','D+','C','C+','B','B+','A'],P=[0,1,1.5,2,2.5,3,3.5,4];
-const MIN=[[0,4,4.7,5.5,6.2,7,7.7,8.5],[0,4,5,5.5,6.5,7,8,8.5]];
+const MIN=[0,4,4.7,5.5,6.2,7,7.7,8.5];
 const $=id=>document.getElementById(id),ORIG=JSON.stringify(D),esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const normalizeName=s=>String(s).normalize('NFD').replace(/\p{Diacritic}/gu,'').replace(/[đĐ]/g,'d').toLowerCase();
-let sc=0,removed=null,armed=false;
-try{const s=JSON.parse(localStorage.getItem('gpa-v2'));s&&s.forEach((a,i)=>{if(D[i]){a.forEach((x,j)=>{if(D[i][j]&&normalizeName(x.n)===normalizeName(D[i][j].n))x.n=D[i][j].n});D[i]=a}});sc=+localStorage.getItem('gpa-sc')||0}catch(e){}
+let removed=null,armed=false;
+try{const s=JSON.parse(localStorage.getItem('gpa-v2'));s&&s.forEach((a,i)=>{if(D[i]){a.forEach((x,j)=>{if(D[i][j]&&normalizeName(x.n)===normalizeName(D[i][j].n))x.n=D[i][j].n});D[i]=a}})}catch(e){}
 D.forEach((_,i)=>$('ky').add(new Option('Kỳ '+(i+1),i)));$('ky').value=2;
 [3,4,5,6].forEach(i=>$('floor').add(new Option(L[i],i)));$('floor').value=5;
-const grade=d=>{let i=7;while(+d<MIN[sc][i])i--;return i},has=x=>x.d!=='';
+const grade=d=>{let i=7;while(+d<MIN[i])i--;return i},has=x=>x.d!=='';
 function tags(n){let h=/tự chọn|tiếng anh/i.test(n)?'<span class="tag e">Tự chọn</span>':'<span class="tag">Bắt buộc</span>';
  if(/Lịch sử Đảng|Tư tưởng/.test(n))h+='<span class="tag s">Kỳ xuân</span>';
  if(/liên văn hóa|Pháp luật/.test(n))h+='<span class="tag s">Kỳ hè</span>';return h}
@@ -100,8 +100,7 @@ function calc(){
  cur.forEach((x,j)=>{const g=has(x)?grade(x.d):'';$('l'+j).value=g;$('l'+j).className=g===''?'':'g'+g;$('p'+j).textContent=g===''?'--':P[g]});
  const every=D.flat().filter(x=>!x.off);
  $('count').textContent=`${every.length} môn học, ${every.reduce((a,x)=>a+x.c,0)} tín chỉ, lưu tự động`;
- document.querySelectorAll('[data-s]').forEach(b=>b.className=b.dataset.s==sc?'on':'');
- $('conv').innerHTML=`<table><tr><th>Điểm chữ</th><th>Hệ 10 từ</th><th>Hệ 4</th></tr>${L.map((l,i)=>`<tr><td>${l}</td><td>${MIN[sc][i]}</td><td>${P[i]}</td></tr>`).reverse().join('')}</table>`;
+ $('conv').innerHTML=`<table><tr><th>Điểm chữ</th><th>Hệ 10 từ</th><th>Hệ 4</th></tr>${L.map((l,i)=>`<tr><td>${l}</td><td>${MIN[i]}</td><td>${P[i]}</td></tr>`).reverse().join('')}</table>`;
  const on=cur.filter(x=>!x.off),upto=D.slice(0,k+1).flat().filter(x=>!x.off);
  const sum=a=>{const d=a.filter(has),c=d.reduce((t,x)=>t+x.c,0),p=d.reduce((t,x)=>t+x.c*P[grade(x.d)],0);return{c,p,g:c?(p/c).toFixed(2):'--'}};
  const a=sum(on),b=sum(upto);
@@ -123,12 +122,12 @@ function calc(){
  }
  if(miss)msg+=` <span class="bad">${miss} môn kỳ trước chưa có điểm nên không được tính.</span>`;
  $('need').textContent=avg;$('needn').textContent=`${oc} tín chưa có điểm`;$('msg').innerHTML=msg;
- cur.forEach((x,j)=>{const i=open.indexOf(x),e=$('r'+j),g=plan&&i>=0?plan[i]:null;e.textContent=g===null?'':`${L[g]} (≥${MIN[sc][g]})`;e.className=g===null?'p':'p g'+g});
- try{localStorage.setItem('gpa-v2',JSON.stringify(D));localStorage.setItem('gpa-sc',sc)}catch(e){}
+ cur.forEach((x,j)=>{const i=open.indexOf(x),e=$('r'+j),g=plan&&i>=0?plan[i]:null;e.textContent=g===null?'':`${L[g]} (≥${MIN[g]})`;e.className=g===null?'p':'p g'+g});
+ try{localStorage.setItem('gpa-v2',JSON.stringify(D))}catch(e){}
 }
 document.addEventListener('input',e=>{const t=e.target,c=D[$('ky').value],q=t.dataset;
  if(q.j){c[q.j].d=t.value===''?'':String(Math.min(10,Math.max(0,+t.value)));calc()}
- else if(q.l){c[q.l].d=t.value===''?'':String(MIN[sc][t.value]);draw()}
+ else if(q.l){c[q.l].d=t.value===''?'':String(MIN[t.value]);draw()}
  else if(q.on){c[q.on].off=!t.checked;draw()}
  else if(q.n){c[q.n].n=t.value;calc()}
  else if(q.c){c[q.c].c=Math.max(1,Math.round(+t.value)||1);calc()}
@@ -136,8 +135,7 @@ document.addEventListener('input',e=>{const t=e.target,c=D[$('ky').value],q=t.da
  else if(t.id=='ky')draw();else calc()});
 document.addEventListener('click',e=>{const t=e.target,i=+$('ky').value,q=t.dataset;
  if(t.id!='reset'){armed=false;$('reset').textContent='Khôi phục gốc'}
- if(q.s){sc=+q.s;calc()}
- else if(q.del){removed=[i,+q.del,D[i].splice(+q.del,1)[0]];$('undo').hidden=false;draw()}
+ if(q.del){removed=[i,+q.del,D[i].splice(+q.del,1)[0]];$('undo').hidden=false;draw()}
  else if(t.id=='tbl')$('conv').hidden=!$('conv').hidden;
  else if(t.id=='add'){D[i].push({n:'Môn mới',c:3,d:'',k:'1'});draw();const a=document.querySelectorAll('input.name');a[a.length-1].select()}
  else if(t.id=='undo'&&removed){D[removed[0]].splice(removed[1],0,removed[2]);removed=null;t.hidden=true;draw()}
