@@ -36,55 +36,56 @@ table{width:100%;border-collapse:collapse}td,th{padding:8px 10px;border-bottom:1
 <body>
 <main>
 <header><div><h1>GPA Simulator</h1><div class="mute" id="count"></div></div>
-<div class="bar"><button data-s="0">Thang Loai 1</button><button data-s="1">Thang Loai 2</button><button id="tbl">Bang quy doi</button><button id="reset">Khoi phuc goc</button></div></header>
+<div class="bar"><button data-s="0">Thang Loại 1</button><button data-s="1">Thang Loại 2</button><button id="tbl">Bảng quy đổi</button><button id="reset">Khôi phục gốc</button></div></header>
 <div class="card" id="conv" hidden></div>
 <div class="bar">
-<label>Hoc ky<select id="ky"></select></label>
-<label>Muc tieu ap dung cho<select id="mode"><option value="ky">GPA rieng ky nay</option><option value="tl">GPA tich luy den ky nay</option></select></label>
-<label>Cach goi y<select id="plan"><option value="0">Hoc deu cac mon</option><option value="1">Don suc vao mon de</option><option value="2">It mon phai dat A nhat</option></select></label>
-<label>Thap nhat chap nhan<select id="floor"></select></label></div>
+<label>Học kỳ<select id="ky"></select></label>
+<label>Mục tiêu áp dụng cho<select id="mode"><option value="ky">GPA riêng kỳ này</option><option value="tl">GPA tích lũy đến kỳ này</option></select></label>
+<label>Cách gợi ý<select id="plan"><option value="0">Học đều các môn</option><option value="1">Dồn sức vào môn dễ</option><option value="2">Ít môn phải đạt A nhất</option></select></label>
+<label>Thấp nhất chấp nhận<select id="floor"></select></label></div>
 <div class="kpis">
-<div class="card kpi">GPA hien tai cua ky<b id="cur"></b><span class="mute" id="curn"></span></div>
-<div class="card kpi">GPA tich luy<b id="cum"></b><span class="mute" id="cumn"></span></div>
-<div class="card kpi">GPA muc tieu<input id="target" type="number" min="0" max="4" step="0.01" value="3.6"><span class="mute">Bam de sua</span></div>
-<div class="card kpi">Mon con lai can trung binh<b id="need"></b><span class="mute" id="needn"></span></div></div>
+<div class="card kpi">GPA hiện tại của kỳ<b id="cur"></b><span class="mute" id="curn"></span></div>
+<div class="card kpi">GPA tích lũy<b id="cum"></b><span class="mute" id="cumn"></span></div>
+<div class="card kpi">GPA mục tiêu<input id="target" type="number" min="0" max="4" step="0.01" value="3.6"><span class="mute">Bấm để sửa</span></div>
+<div class="card kpi">Môn còn lại cần trung bình<b id="need"></b><span class="mute" id="needn"></span></div></div>
 <div id="msg" aria-live="polite"></div>
 <div class="card" id="rows"></div>
-<p class="bar"><button id="add">Them mon</button><button id="undo" hidden>Hoan tac xoa</button></p>
-<p class="mute" style="margin:0">Bo tich de khong tinh mon do. Chon diem chu se dien diem he 10 thap nhat cua muc do. "De, Vua, Kho" dung cho phan goi y.</p>
+<p class="bar"><button id="add">Thêm môn</button><button id="undo" hidden>Hoàn tác xoá</button></p>
+<p class="mute" style="margin:0">Bỏ tích để không tính môn đó. Chọn điểm chữ sẽ điền điểm hệ 10 thấp nhất của mức đó. “Dễ, Vừa, Khó” dùng cho phần gợi ý.</p>
 </main>
 <script>
 const D=[
-"Triet hoc Mac-Lenin|3|7.3;Dai so tuyen tinh|3|8.5;Giai tich|3|9.9;Nhap mon ve ky thuat|3|7;Quan ly du an (tu chon)|2|9.6",
-"Kinh te chinh tri Mac-Lenin|2|6.5;Vat ly dai cuong|3|8;Ky thuat lap trinh|3|7.7;Ky thuat so|3|8.2;Doi moi sang tao va khoi nghiep|2|8.5;Am nhac dai cuong (tu chon)|2|9.1",
-"Lich su Dang CSVN|2|;Tu tuong Ho Chi Minh|2|;Xac suat thong ke|3|;Toan roi rac|3|8.3;Kien truc may tinh|2|;Co so du lieu|3|;Lap trinh huong doi tuong|3|;Toi uu hoa / Phuong phap so (tu chon)|3|",
-"Chu nghia xa hoi khoa hoc|2|;Giao tiep lien van hoa|2|;Nguyen ly he dieu hanh|2|;Cau truc du lieu va giai thuat|3|;Phan tich thiet ke he thong|3|;Mang may tinh|3|;Ky thuat truyen thong so|3|;Tieng Anh CNTT 1|5|",
-"Phap luat dai cuong|2|;An toan va bao mat thong tin|3|;Do an co so nganh|2|;Tri tue nhan tao|3|;Quan tri he thong mang|3|;Lap trinh .NET/Java/PHP/Python|3|;Tieng Anh CNTT 2|5|",
-"Lap trinh mang|3|;Truyen thong khong day|3|;Thiet ke va trien khai he thong mang|2|;Dien toan dam may|2|;An toan mang may tinh|3|;Mon tu chon ky 6|3|",
-"Kiem thu va danh gia hieu nang mang|2|;An toan mang khong day va di dong|2|;Do an chuyen nganh|3|;Lap trinh nhung va IoT|3|",
-"Thuc tap doanh nghiep|7|;Do an tot nghiep|8|"
+"Triết học Mác-Lênin|3|7.3;Đại số tuyến tính|3|8.5;Giải tích|3|9.9;Nhập môn về kỹ thuật|3|7;Quản lý dự án (tự chọn)|2|9.6",
+"Kinh tế chính trị Mác-Lênin|2|6.5;Vật lý đại cương|3|8;Kỹ thuật lập trình|3|7.7;Kỹ thuật số|3|8.2;Đổi mới sáng tạo và khởi nghiệp|2|8.5;Âm nhạc đại cương (tự chọn)|2|9.1",
+"Lịch sử Đảng CSVN|2|;Tư tưởng Hồ Chí Minh|2|;Xác suất thống kê|3|;Toán rời rạc|3|8.3;Kiến trúc máy tính|2|;Cơ sở dữ liệu|3|;Lập trình hướng đối tượng|3|;Tối ưu hóa / Phương pháp số (tự chọn)|3|",
+"Chủ nghĩa xã hội khoa học|2|;Giao tiếp liên văn hóa|2|;Nguyên lý hệ điều hành|2|;Cấu trúc dữ liệu và giải thuật|3|;Phân tích thiết kế hệ thống|3|;Mạng máy tính|3|;Kỹ thuật truyền thông số|3|;Tiếng Anh CNTT 1|5|",
+"Pháp luật đại cương|2|;An toàn và bảo mật thông tin|3|;Đồ án cơ sở ngành|2|;Trí tuệ nhân tạo|3|;Quản trị hệ thống mạng|3|;Lập trình .NET/Java/PHP/Python|3|;Tiếng Anh CNTT 2|5|",
+"Lập trình mạng|3|;Truyền thông không dây|3|;Thiết kế và triển khai hệ thống mạng|2|;Điện toán đám mây|2|;An toàn mạng máy tính|3|;Môn tự chọn kỳ 6|3|",
+"Kiểm thử và đánh giá hiệu năng mạng|2|;An toàn mạng không dây và di động|2|;Đồ án chuyên ngành|3|;Lập trình nhúng và IoT|3|",
+"Thực tập doanh nghiệp|7|;Đồ án tốt nghiệp|8|"
 ].map(s=>s.split(';').map(m=>{const[n,c,d]=m.split('|');return{n,c:+c,d,k:'1'}}));
 const L=['F','D','D+','C','C+','B','B+','A'],P=[0,1,1.5,2,2.5,3,3.5,4];
 const MIN=[[0,4,4.7,5.5,6.2,7,7.7,8.5],[0,4,5,5.5,6.5,7,8,8.5]];
 const $=id=>document.getElementById(id),ORIG=JSON.stringify(D),esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const normalizeName=s=>String(s).normalize('NFD').replace(/\p{Diacritic}/gu,'').replace(/[đĐ]/g,'d').toLowerCase();
 let sc=0,removed=null,armed=false;
-try{const s=JSON.parse(localStorage.getItem('gpa-v2'));s&&s.forEach((a,i)=>D[i]=a);sc=+localStorage.getItem('gpa-sc')||0}catch(e){}
-D.forEach((_,i)=>$('ky').add(new Option('Ky '+(i+1),i)));$('ky').value=2;
+try{const s=JSON.parse(localStorage.getItem('gpa-v2'));s&&s.forEach((a,i)=>{if(D[i]){a.forEach((x,j)=>{if(D[i][j]&&normalizeName(x.n)===normalizeName(D[i][j].n))x.n=D[i][j].n});D[i]=a}});sc=+localStorage.getItem('gpa-sc')||0}catch(e){}
+D.forEach((_,i)=>$('ky').add(new Option('Kỳ '+(i+1),i)));$('ky').value=2;
 [3,4,5,6].forEach(i=>$('floor').add(new Option(L[i],i)));$('floor').value=5;
 const grade=d=>{let i=7;while(+d<MIN[sc][i])i--;return i},has=x=>x.d!=='';
-function tags(n){let h=/tu chon|Tieng Anh/i.test(n)?'<span class="tag e">Tu chon</span>':'<span class="tag">Bat buoc</span>';
- if(/Lich su Dang|Tu tuong/.test(n))h+='<span class="tag s">Ky xuan</span>';
- if(/Lien van hoa|Phap luat/.test(n))h+='<span class="tag s">Ky he</span>';return h}
+function tags(n){let h=/tự chọn|tiếng anh/i.test(n)?'<span class="tag e">Tự chọn</span>':'<span class="tag">Bắt buộc</span>';
+ if(/Lịch sử Đảng|Tư tưởng/.test(n))h+='<span class="tag s">Kỳ xuân</span>';
+ if(/liên văn hóa|Pháp luật/.test(n))h+='<span class="tag s">Kỳ hè</span>';return h}
 function draw(){
- $('rows').innerHTML='<div class="row h"><span></span><span>Mon hoc</span><span>Tin chi</span><span>He 10</span><span>Diem chu</span><span>He 4</span><span>Do kho</span><span>Can dat</span><span></span></div>'+D[$('ky').value].map((x,j)=>{const z=x.off?'disabled':'';return `<div class="row ${x.off?'off':''}">
-<input type="checkbox" data-on="${j}" ${x.off?'':'checked'} aria-label="Tinh mon nay">
-<div class="nm"><input class="name" value="${esc(x.n)}" title="${esc(x.n)}" data-n="${j}" aria-label="Ten mon">${tags(x.n)}</div>
-<input type="number" min="1" value="${x.c}" data-c="${j}" ${z} aria-label="Tin chi">
-<input type="number" min="0" max="10" step="0.1" value="${x.d}" data-j="${j}" ${z} aria-label="Diem he 10">
-<select data-l="${j}" id="l${j}" ${z} aria-label="Diem chu"><option value="">--</option>${L.map((l,i)=>`<option value="${i}">${l}</option>`).reverse().join('')}</select>
+ $('rows').innerHTML='<div class="row h"><span></span><span>Môn học</span><span>Tín chỉ</span><span>Hệ 10</span><span>Điểm chữ</span><span>Hệ 4</span><span>Độ khó</span><span>Cần đạt</span><span></span></div>'+D[$('ky').value].map((x,j)=>{const z=x.off?'disabled':'';return `<div class="row ${x.off?'off':''}">
+<input type="checkbox" data-on="${j}" ${x.off?'':'checked'} aria-label="Tính môn này">
+<div class="nm"><input class="name" value="${esc(x.n)}" title="${esc(x.n)}" data-n="${j}" aria-label="Tên môn">${tags(x.n)}</div>
+<input type="number" min="1" value="${x.c}" data-c="${j}" ${z} aria-label="Tín chỉ">
+<input type="number" min="0" max="10" step="0.1" value="${x.d}" data-j="${j}" ${z} aria-label="Điểm hệ 10">
+<select data-l="${j}" id="l${j}" ${z} aria-label="Điểm chữ"><option value="">--</option>${L.map((l,i)=>`<option value="${i}">${l}</option>`).reverse().join('')}</select>
 <span class="p" id="p${j}"></span>
-<select data-k="${j}" aria-label="Do kho">${['De','Vua','Kho'].map((t,i)=>`<option value="${i}" ${x.k==i?'selected':''}>${t}</option>`).join('')}</select>
-<span class="p" id="r${j}"></span><button class="x" data-del="${j}" aria-label="Xoa mon">x</button></div>`}).join('');
+<select data-k="${j}" aria-label="Độ khó">${['Dễ','Vừa','Khó'].map((t,i)=>`<option value="${i}" ${x.k==i?'selected':''}>${t}</option>`).join('')}</select>
+<span class="p" id="r${j}"></span><button class="x" data-del="${j}" aria-label="Xóa môn">×</button></div>`}).join('');
  calc();
 }
 function solve(open,need,floor,cost){
@@ -98,31 +99,31 @@ function calc(){
  const k=+$('ky').value,cur=D[k],T=+$('target').value,floor=+$('floor').value;
  cur.forEach((x,j)=>{const g=has(x)?grade(x.d):'';$('l'+j).value=g;$('l'+j).className=g===''?'':'g'+g;$('p'+j).textContent=g===''?'--':P[g]});
  const every=D.flat().filter(x=>!x.off);
- $('count').textContent=`${every.length} mon hoc, ${every.reduce((a,x)=>a+x.c,0)} tin chi, luu tu dong`;
+ $('count').textContent=`${every.length} môn học, ${every.reduce((a,x)=>a+x.c,0)} tín chỉ, lưu tự động`;
  document.querySelectorAll('[data-s]').forEach(b=>b.className=b.dataset.s==sc?'on':'');
- $('conv').innerHTML=`<table><tr><th>Diem chu</th><th>He 10 tu</th><th>He 4</th></tr>${L.map((l,i)=>`<tr><td>${l}</td><td>${MIN[sc][i]}</td><td>${P[i]}</td></tr>`).reverse().join('')}</table>`;
+ $('conv').innerHTML=`<table><tr><th>Điểm chữ</th><th>Hệ 10 từ</th><th>Hệ 4</th></tr>${L.map((l,i)=>`<tr><td>${l}</td><td>${MIN[sc][i]}</td><td>${P[i]}</td></tr>`).reverse().join('')}</table>`;
  const on=cur.filter(x=>!x.off),upto=D.slice(0,k+1).flat().filter(x=>!x.off);
  const sum=a=>{const d=a.filter(has),c=d.reduce((t,x)=>t+x.c,0),p=d.reduce((t,x)=>t+x.c*P[grade(x.d)],0);return{c,p,g:c?(p/c).toFixed(2):'--'}};
  const a=sum(on),b=sum(upto);
- $('cur').textContent=a.g;$('curn').textContent=`${a.c}/${on.reduce((t,x)=>t+x.c,0)} tin da co diem`;
- $('cum').textContent=b.g;$('cumn').textContent=`${b.c} tin den het ky ${k+1}`;
+ $('cur').textContent=a.g;$('curn').textContent=`${a.c}/${on.reduce((t,x)=>t+x.c,0)} tín đã có điểm`;
+ $('cum').textContent=b.g;$('cumn').textContent=`${b.c} tín đến hết kỳ ${k+1}`;
  const all=$('mode').value=='tl'?upto:on,{c:dc,p:dp}=sum(all),open=on.filter(x=>!has(x));
  const oc=open.reduce((t,x)=>t+x.c,0),need=Math.max(0,Math.ceil((T*(dc+oc)-dp)*2-1e-7));
  let msg='',avg='--',plan;
  const miss=all.filter(x=>!has(x)&&!on.includes(x)).length;
- if(!(T>=0&&T<=4))msg='<span class="bad">Nhap GPA muc tieu tu 0 den 4.</span>';
- else if(!(dc+oc))msg='Chua co mon nao duoc chon.';
- else if(!oc)msg=`Da du diem: ${dp/dc>=T?'dat':'<span class="bad">chua dat</span>'} muc tieu ${T}.`;
- else if(need>oc*8)msg=`<span class="bad">Khong dat duoc ${T}. Toan A thi cao nhat la ${((dp+oc*4)/(dc+oc)).toFixed(2)}.</span>`;
+ if(!(T>=0&&T<=4))msg='<span class="bad">Nhập GPA mục tiêu từ 0 đến 4.</span>';
+ else if(!(dc+oc))msg='Chưa có môn nào được chọn.';
+ else if(!oc)msg=`Đã đủ điểm: ${dp/dc>=T?'đạt':'<span class="bad">chưa đạt</span>'} mục tiêu ${T}.`;
+ else if(need>oc*8)msg=`<span class="bad">Không đạt được ${T}. Toàn A thì cao nhất là ${((dp+oc*4)/(dc+oc)).toFixed(2)}.</span>`;
  else{
   avg=(need/2/oc).toFixed(2);
   const E=[0,0,0,0,1,2.2,3.8,6],W=[.6,1,1.7];
   plan=solve(open,need,floor,[(g,x)=>x.c*(g-floor)**2,(g,x)=>x.c*E[g]*W[x.k],(g,x)=>(g==7?1000:0)+x.c*E[g]][$('plan').value]);
-  if(plan)msg=`Dat theo cot "Can dat" thi GPA la ${((dp+open.reduce((t,x,i)=>t+x.c*P[plan[i]],0))/(dc+oc)).toFixed(2)}.`;
+  if(plan)msg=`Đạt theo cột "Cần đạt" thì GPA là ${((dp+open.reduce((t,x,i)=>t+x.c*P[plan[i]],0))/(dc+oc)).toFixed(2)}.`;
  }
- if(miss)msg+=` <span class="bad">${miss} mon ky truoc chua co diem nen khong duoc tinh.</span>`;
- $('need').textContent=avg;$('needn').textContent=`${oc} tin chua co diem`;$('msg').innerHTML=msg;
- cur.forEach((x,j)=>{const i=open.indexOf(x),e=$('r'+j),g=plan&&i>=0?plan[i]:null;e.textContent=g===null?'':`${L[g]} (>=${MIN[sc][g]})`;e.className=g===null?'p':'p g'+g});
+ if(miss)msg+=` <span class="bad">${miss} môn kỳ trước chưa có điểm nên không được tính.</span>`;
+ $('need').textContent=avg;$('needn').textContent=`${oc} tín chưa có điểm`;$('msg').innerHTML=msg;
+ cur.forEach((x,j)=>{const i=open.indexOf(x),e=$('r'+j),g=plan&&i>=0?plan[i]:null;e.textContent=g===null?'':`${L[g]} (≥${MIN[sc][g]})`;e.className=g===null?'p':'p g'+g});
  try{localStorage.setItem('gpa-v2',JSON.stringify(D));localStorage.setItem('gpa-sc',sc)}catch(e){}
 }
 document.addEventListener('input',e=>{const t=e.target,c=D[$('ky').value],q=t.dataset;
@@ -134,14 +135,14 @@ document.addEventListener('input',e=>{const t=e.target,c=D[$('ky').value],q=t.da
  else if(q.k){c[q.k].k=t.value;calc()}
  else if(t.id=='ky')draw();else calc()});
 document.addEventListener('click',e=>{const t=e.target,i=+$('ky').value,q=t.dataset;
- if(t.id!='reset'){armed=false;$('reset').textContent='Khoi phuc goc'}
+ if(t.id!='reset'){armed=false;$('reset').textContent='Khôi phục gốc'}
  if(q.s){sc=+q.s;calc()}
  else if(q.del){removed=[i,+q.del,D[i].splice(+q.del,1)[0]];$('undo').hidden=false;draw()}
  else if(t.id=='tbl')$('conv').hidden=!$('conv').hidden;
- else if(t.id=='add'){D[i].push({n:'Mon moi',c:3,d:'',k:'1'});draw();const a=document.querySelectorAll('input.name');a[a.length-1].select()}
+ else if(t.id=='add'){D[i].push({n:'Môn mới',c:3,d:'',k:'1'});draw();const a=document.querySelectorAll('input.name');a[a.length-1].select()}
  else if(t.id=='undo'&&removed){D[removed[0]].splice(removed[1],0,removed[2]);removed=null;t.hidden=true;draw()}
- else if(t.id=='reset'){if(!armed){armed=true;t.textContent='Bam lan nua de khoi phuc';return}
-  JSON.parse(ORIG).forEach((a,j)=>D[j]=a);armed=false;t.textContent='Khoi phuc goc';removed=null;$('undo').hidden=true;draw()}
+ else if(t.id=='reset'){if(!armed){armed=true;t.textContent='Bấm lần nữa để khôi phục';return}
+  JSON.parse(ORIG).forEach((a,j)=>D[j]=a);armed=false;t.textContent='Khôi phục gốc';removed=null;$('undo').hidden=true;draw()}
 });
 draw();
 </script>
