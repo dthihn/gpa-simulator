@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tính GPA mục tiêu</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--ink:#14203a;--mute:#66728a;--line:#e4e8f0;--soft:#f1f4f9;--acc:#0b66d8;--warn:#d11f47;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1626;--card:#19233a;--ink:#e8edf7;--mute:#9aa8c2;--line:#2d3a57;--soft:#222e49;--acc:#6db0ff;--warn:#ff8a9e;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f1626;--card:#19233a;--ink:#e8edf7;--mute:#9aa8c2;--line:#2d3a57;--soft:#222e49;--acc:#6db0ff;--warn:#ff8a9e;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Be Vietnam Pro",sans-serif}
+main{max-width:1180px;margin:auto;padding:10px 12px}h1{font-size:23px;margin:0}h2{font-size:16px;margin:20px 0 6px}
+header,.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}header{justify-content:space-between;margin-bottom:12px}
+.mute{color:var(--mute);font-size:13px}.bad{color:var(--warn)}
+button,select,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+button{cursor:pointer}.on{color:var(--acc);font-weight:700;border-color:var(--acc)}#reset{color:var(--warn)}
+label{display:flex;flex-direction:column;font-size:13px;color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow-x:auto}
+.row{display:grid;grid-template-columns:18px minmax(200px,1fr) 56px 76px 68px 34px 74px 92px 26px;gap:8px;align-items:center;padding:4px 10px;border-bottom:1px solid var(--line);min-width:780px}
+.row>input,.row>select{width:100%;text-align:center;font-weight:700;padding:3px;border-radius:7px}
+.row input[type=checkbox]{width:16px;height:16px;accent-color:var(--acc)}
+.row.h{font-size:12px;color:var(--mute);text-align:center;padding:6px 10px}
+.nm{display:flex;gap:6px;align-items:center;min-width:0}.row .name{flex:1;min-width:0;border:0;background:none;padding:2px 0;text-overflow:ellipsis}
+.tag{font-size:11px;padding:1px 6px;border-radius:5px;background:var(--soft);color:var(--mute);white-space:nowrap}
+.tag.e{color:#8b3fd9}.tag.s{color:#d11f7a}
+.off{opacity:.45}.row .x{padding:2px;border:0;color:var(--mute)}
+.g7{color:#0a8a55!important}.g6,.g5{color:var(--acc)!important}.g4,.g3{color:#b76b00!important}.g2,.g1,.g0{color:var(--warn)!important}
+.p{text-align:center;font-weight:700}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}.kpi{padding:8px 14px}.kpi b{display:block;font-size:30px;line-height:1.2;color:var(--acc)}.kpi input{font-size:28px;font-weight:700;width:100%;padding:0 8px;color:var(--acc)}
+#msg{margin:0 0 6px;font-weight:500}
+table{width:100%;border-collapse:collapse}td,th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+@media(max-width:600px){.kpis{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<main>
+<header><div><h1>GPA Simulator</h1><div class="mute" id="count"></div></div>
+<div class="bar"><button data-s="0">Thang Loai 1</button><button data-s="1">Thang Loai 2</button><button id="tbl">Bang quy doi</button><button id="reset">Khoi phuc goc</button></div></header>
+<div class="card" id="conv" hidden></div>
+<div class="bar">
+<label>Hoc ky<select id="ky"></select></label>
+<label>Muc tieu ap dung cho<select id="mode"><option value="ky">GPA rieng ky nay</option><option value="tl">GPA tich luy den ky nay</option></select></label>
+<label>Cach goi y<select id="plan"><option value="0">Hoc deu cac mon</option><option value="1">Don suc vao mon de</option><option value="2">It mon phai dat A nhat</option></select></label>
+<label>Thap nhat chap nhan<select id="floor"></select></label></div>
+<div class="kpis">
+<div class="card kpi">GPA hien tai cua ky<b id="cur"></b><span class="mute" id="curn"></span></div>
+<div class="card kpi">GPA tich luy<b id="cum"></b><span class="mute" id="cumn"></span></div>
+<div class="card kpi">GPA muc tieu<input id="target" type="number" min="0" max="4" step="0.01" value="3.6"><span class="mute">Bam de sua</span></div>
+<div class="card kpi">Mon con lai can trung binh<b id="need"></b><span class="mute" id="needn"></span></div></div>
+<div id="msg" aria-live="polite"></div>
+<div class="card" id="rows"></div>
+<p class="bar"><button id="add">Them mon</button><button id="undo" hidden>Hoan tac xoa</button></p>
+<p class="mute" style="margin:0">Bo tich de khong tinh mon do. Chon diem chu se dien diem he 10 thap nhat cua muc do. "De, Vua, Kho" dung cho phan goi y.</p>
+</main>
+<script>
+const D=[
+"Triet hoc Mac-Lenin|3|7.3;Dai so tuyen tinh|3|8.5;Giai tich|3|9.9;Nhap mon ve ky thuat|3|7;Quan ly du an (tu chon)|2|9.6",
+"Kinh te chinh tri Mac-Lenin|2|6.5;Vat ly dai cuong|3|8;Ky thuat lap trinh|3|7.7;Ky thuat so|3|8.2;Doi moi sang tao va khoi nghiep|2|8.5;Am nhac dai cuong (tu chon)|2|9.1",
+"Lich su Dang CSVN|2|;Tu tuong Ho Chi Minh|2|;Xac suat thong ke|3|;Toan roi rac|3|8.3;Kien truc may tinh|2|;Co so du lieu|3|;Lap trinh huong doi tuong|3|;Toi uu hoa / Phuong phap so (tu chon)|3|",
+"Chu nghia xa hoi khoa hoc|2|;Giao tiep lien van hoa|2|;Nguyen ly he dieu hanh|2|;Cau truc du lieu va giai thuat|3|;Phan tich thiet ke he thong|3|;Mang may tinh|3|;Ky thuat truyen thong so|3|;Tieng Anh CNTT 1|5|",
+"Phap luat dai cuong|2|;An toan va bao mat thong tin|3|;Do an co so nganh|2|;Tri tue nhan tao|3|;Quan tri he thong mang|3|;Lap trinh .NET/Java/PHP/Python|3|;Tieng Anh CNTT 2|5|",
+"Lap trinh mang|3|;Truyen thong khong day|3|;Thiet ke va trien khai he thong mang|2|;Dien toan dam may|2|;An toan mang may tinh|3|;Mon tu chon ky 6|3|",
+"Kiem thu va danh gia hieu nang mang|2|;An toan mang khong day va di dong|2|;Do an chuyen nganh|3|;Lap trinh nhung va IoT|3|",
+"Thuc tap doanh nghiep|7|;Do an tot nghiep|8|"
+].map(s=>s.split(';').map(m=>{const[n,c,d]=m.split('|');return{n,c:+c,d,k:'1'}}));
+const L=['F','D','D+','C','C+','B','B+','A'],P=[0,1,1.5,2,2.5,3,3.5,4];
+const MIN=[[0,4,4.7,5.5,6.2,7,7.7,8.5],[0,4,5,5.5,6.5,7,8,8.5]];
+const $=id=>document.getElementById(id),ORIG=JSON.stringify(D),esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+let sc=0,removed=null,armed=false;
+try{const s=JSON.parse(localStorage.getItem('gpa-v2'));s&&s.forEach((a,i)=>D[i]=a);sc=+localStorage.getItem('gpa-sc')||0}catch(e){}
+D.forEach((_,i)=>$('ky').add(new Option('Ky '+(i+1),i)));$('ky').value=2;
+[3,4,5,6].forEach(i=>$('floor').add(new Option(L[i],i)));$('floor').value=5;
+const grade=d=>{let i=7;while(+d<MIN[sc][i])i--;return i},has=x=>x.d!=='';
+function tags(n){let h=/tu chon|Tieng Anh/i.test(n)?'<span class="tag e">Tu chon</span>':'<span class="tag">Bat buoc</span>';
+ if(/Lich su Dang|Tu tuong/.test(n))h+='<span class="tag s">Ky xuan</span>';
+ if(/Lien van hoa|Phap luat/.test(n))h+='<span class="tag s">Ky he</span>';return h}
+function draw(){
+ $('rows').innerHTML='<div class="row h"><span></span><span>Mon hoc</span><span>Tin chi</span><span>He 10</span><span>Diem chu</span><span>He 4</span><span>Do kho</span><span>Can dat</span><span></span></div>'+D[$('ky').value].map((x,j)=>{const z=x.off?'disabled':'';return `<div class="row ${x.off?'off':''}">
+<input type="checkbox" data-on="${j}" ${x.off?'':'checked'} aria-label="Tinh mon nay">
+<div class="nm"><input class="name" value="${esc(x.n)}" title="${esc(x.n)}" data-n="${j}" aria-label="Ten mon">${tags(x.n)}</div>
+<input type="number" min="1" value="${x.c}" data-c="${j}" ${z} aria-label="Tin chi">
+<input type="number" min="0" max="10" step="0.1" value="${x.d}" data-j="${j}" ${z} aria-label="Diem he 10">
+<select data-l="${j}" id="l${j}" ${z} aria-label="Diem chu"><option value="">--</option>${L.map((l,i)=>`<option value="${i}">${l}</option>`).reverse().join('')}</select>
+<span class="p" id="p${j}"></span>
+<select data-k="${j}" aria-label="Do kho">${['De','Vua','Kho'].map((t,i)=>`<option value="${i}" ${x.k==i?'selected':''}>${t}</option>`).join('')}</select>
+<span class="p" id="r${j}"></span><button class="x" data-del="${j}" aria-label="Xoa mon">x</button></div>`}).join('');
+ calc();
+}
+function solve(open,need,floor,cost){
+ let best=new Map([[0,[0,[]]]]);
+ for(const x of open){const nx=new Map();
+  for(const[s,[v,p]]of best)for(let g=floor;g<8;g++){const t=Math.min(need,s+x.c*P[g]*2),w=v+cost(g,x);if(!nx.has(t)||w<nx.get(t)[0])nx.set(t,[w,[...p,g]])}
+  best=nx}
+ return best.get(need)?.[1];
+}
+function calc(){
+ const k=+$('ky').value,cur=D[k],T=+$('target').value,floor=+$('floor').value;
+ cur.forEach((x,j)=>{const g=has(x)?grade(x.d):'';$('l'+j).value=g;$('l'+j).className=g===''?'':'g'+g;$('p'+j).textContent=g===''?'--':P[g]});
+ const every=D.flat().filter(x=>!x.off);
+ $('count').textContent=`${every.length} mon hoc, ${every.reduce((a,x)=>a+x.c,0)} tin chi, luu tu dong`;
+ document.querySelectorAll('[data-s]').forEach(b=>b.className=b.dataset.s==sc?'on':'');
+ $('conv').innerHTML=`<table><tr><th>Diem chu</th><th>He 10 tu</th><th>He 4</th></tr>${L.map((l,i)=>`<tr><td>${l}</td><td>${MIN[sc][i]}</td><td>${P[i]}</td></tr>`).reverse().join('')}</table>`;
+ const on=cur.filter(x=>!x.off),upto=D.slice(0,k+1).flat().filter(x=>!x.off);
+ const sum=a=>{const d=a.filter(has),c=d.reduce((t,x)=>t+x.c,0),p=d.reduce((t,x)=>t+x.c*P[grade(x.d)],0);return{c,p,g:c?(p/c).toFixed(2):'--'}};
+ const a=sum(on),b=sum(upto);
+ $('cur').textContent=a.g;$('curn').textContent=`${a.c}/${on.reduce((t,x)=>t+x.c,0)} tin da co diem`;
+ $('cum').textContent=b.g;$('cumn').textContent=`${b.c} tin den het ky ${k+1}`;
+ const all=$('mode').value=='tl'?upto:on,{c:dc,p:dp}=sum(all),open=on.filter(x=>!has(x));
+ const oc=open.reduce((t,x)=>t+x.c,0),need=Math.max(0,Math.ceil((T*(dc+oc)-dp)*2-1e-7));
+ let msg='',avg='--',plan;
+ const miss=all.filter(x=>!has(x)&&!on.includes(x)).length;
+ if(!(T>=0&&T<=4))msg='<span class="bad">Nhap GPA muc tieu tu 0 den 4.</span>';
+ else if(!(dc+oc))msg='Chua co mon nao duoc chon.';
+ else if(!oc)msg=`Da du diem: ${dp/dc>=T?'dat':'<span class="bad">chua dat</span>'} muc tieu ${T}.`;
+ else if(need>oc*8)msg=`<span class="bad">Khong dat duoc ${T}. Toan A thi cao nhat la ${((dp+oc*4)/(dc+oc)).toFixed(2)}.</span>`;
+ else{
+  avg=(need/2/oc).toFixed(2);
+  const E=[0,0,0,0,1,2.2,3.8,6],W=[.6,1,1.7];
+  plan=solve(open,need,floor,[(g,x)=>x.c*(g-floor)**2,(g,x)=>x.c*E[g]*W[x.k],(g,x)=>(g==7?1000:0)+x.c*E[g]][$('plan').value]);
+  if(plan)msg=`Dat theo cot "Can dat" thi GPA la ${((dp+open.reduce((t,x,i)=>t+x.c*P[plan[i]],0))/(dc+oc)).toFixed(2)}.`;
+ }
+ if(miss)msg+=` <span class="bad">${miss} mon ky truoc chua co diem nen khong duoc tinh.</span>`;
+ $('need').textContent=avg;$('needn').textContent=`${oc} tin chua co diem`;$('msg').innerHTML=msg;
+ cur.forEach((x,j)=>{const i=open.indexOf(x),e=$('r'+j),g=plan&&i>=0?plan[i]:null;e.textContent=g===null?'':`${L[g]} (>=${MIN[sc][g]})`;e.className=g===null?'p':'p g'+g});
+ try{localStorage.setItem('gpa-v2',JSON.stringify(D));localStorage.setItem('gpa-sc',sc)}catch(e){}
+}
+document.addEventListener('input',e=>{const t=e.target,c=D[$('ky').value],q=t.dataset;
+ if(q.j){c[q.j].d=t.value===''?'':String(Math.min(10,Math.max(0,+t.value)));calc()}
+ else if(q.l){c[q.l].d=t.value===''?'':String(MIN[sc][t.value]);draw()}
+ else if(q.on){c[q.on].off=!t.checked;draw()}
+ else if(q.n){c[q.n].n=t.value;calc()}
+ else if(q.c){c[q.c].c=Math.max(1,Math.round(+t.value)||1);calc()}
+ else if(q.k){c[q.k].k=t.value;calc()}
+ else if(t.id=='ky')draw();else calc()});
+document.addEventListener('click',e=>{const t=e.target,i=+$('ky').value,q=t.dataset;
+ if(t.id!='reset'){armed=false;$('reset').textContent='Khoi phuc goc'}
+ if(q.s){sc=+q.s;calc()}
+ else if(q.del){removed=[i,+q.del,D[i].splice(+q.del,1)[0]];$('undo').hidden=false;draw()}
+ else if(t.id=='tbl')$('conv').hidden=!$('conv').hidden;
+ else if(t.id=='add'){D[i].push({n:'Mon moi',c:3,d:'',k:'1'});draw();const a=document.querySelectorAll('input.name');a[a.length-1].select()}
+ else if(t.id=='undo'&&removed){D[removed[0]].splice(removed[1],0,removed[2]);removed=null;t.hidden=true;draw()}
+ else if(t.id=='reset'){if(!armed){armed=true;t.textContent='Bam lan nua de khoi phuc';return}
+  JSON.parse(ORIG).forEach((a,j)=>D[j]=a);armed=false;t.textContent='Khoi phuc goc';removed=null;$('undo').hidden=true;draw()}
+});
+draw();
+</script>
+</body>
+</html>
