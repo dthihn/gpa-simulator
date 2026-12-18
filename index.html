@@ -37,7 +37,7 @@ label{display:flex;flex-direction:column;font-size:13px;color:var(--mute)}
 .off{opacity:.45}.row .x{padding:2px;border:0;color:var(--mute)}
 .g7{color:#0a8a55!important}.g6,.g5{color:var(--acc)!important}.g4,.g3{color:#b76b00!important}.g2,.g1,.g0{color:var(--warn)!important}
 .p{text-align:center;font-weight:700}
-.target-impact{display:flex;flex-direction:column;gap:4px;align-items:center}.impact-track{width:52px;height:4px;border-radius:99px;background:var(--soft);overflow:hidden}.impact-track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#22c55e,#f59e0b,#a855f7)}
+.target-impact{display:flex;flex-direction:column;gap:4px;align-items:center}.impact-track{width:62px;height:4px;border-radius:99px;background:var(--soft);overflow:hidden}.impact-track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#22c55e,#f59e0b,#a855f7)}.impact-text{font-size:10px;font-weight:700;line-height:1.1;color:var(--mute);white-space:nowrap}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}.kpi{padding:11px 14px;border-top:3px solid var(--acc);background:linear-gradient(145deg,var(--card),rgba(11,102,216,.035))}.kpi:nth-child(2){border-top-color:#18a878}.kpi:nth-child(3){border-top-color:#8b5cf6}.kpi:nth-child(4){border-top-color:#f0a429}.kpi b{display:block;font-size:30px;line-height:1.2;color:var(--acc);margin:3px 0}.kpi input{font-size:28px;font-weight:700;width:100%;padding:0 8px;color:var(--acc)}
 #msg{margin:0 0 6px;font-weight:500}
 table{width:100%;border-collapse:collapse}td,th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}th{background:var(--soft);color:var(--mute);font-size:13px}
@@ -137,11 +137,16 @@ function calc(){
   const i=open.indexOf(x),e=$('r'+j),g=plan&&i>=0?plan[i]:null;
   if(g===null){e.textContent='';e.className='p';e.removeAttribute('title');return}
   e.className='p g'+g+' target-impact';
-  e.innerHTML=`<span>${L[g]} (≥${MIN[g]})</span><span class="impact-track" title="Tác động của môn dựa trên tín chỉ"><i></i></span>`;
-  const maxCredit=Math.max(...open.map(o=>o.c),1);
-  const width=Math.round(18+(x.c/maxCredit)*82);
+  const from=P[g],gain=P[7]-from;
+  const impact=gain*(x.c/(dc+oc));
+  e.innerHTML=`<span>${L[g]} (≥${MIN[g]})</span><span class="impact-text">Tăng A: +${impact.toFixed(2)}</span><span class="impact-track" title="Tăng GPA nếu đạt A thay vì ${L[g]}"><i></i></span>`;
+  const maxImpact=Math.max(...open.map(o=>{
+  const oi=open.indexOf(o),og=plan&&oi>=0?plan[oi]:null;
+  return og===null?0:(P[7]-P[og])*o.c/(dc+oc);
+  }),.01);
+  const width=Math.round(Math.max(8,impact/maxImpact*100));
   e.querySelector('i').style.width=width+'%';
-  e.title=`Môn ${x.n}: ${x.c} tín chỉ - mức tác động ${width}%`;
+  e.title=`Môn ${x.n}: đạt A thay vì ${L[g]} làm GPA tăng khoảng ${impact.toFixed(2)} điểm`;
  });
  try{localStorage.setItem('gpa-v2',JSON.stringify(D))}catch(e){}
 }
