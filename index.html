@@ -34,6 +34,10 @@ label{display:flex;flex-direction:column;font-size:13px;color:var(--mute)}
 .nm{display:flex;gap:6px;align-items:center;min-width:0}.row .name{flex:1;min-width:0;border:0;background:none;padding:2px 0;text-overflow:ellipsis}
 .tag{font-size:11px;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--mute);white-space:nowrap}
 .tag.e{color:#8b3fd9}.tag.s{color:#d11f7a}
+.tag.mandatory{padding:3px 5px}.tag-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#94a3b8;vertical-align:middle}.tag-label{display:none}
+.target-cell{display:flex;flex-direction:column;gap:3px;align-items:stretch}.target-badge{display:block;padding:3px 5px;border-radius:7px;background:var(--soft);font-weight:700;text-align:center;white-space:nowrap}.impact-bar{height:4px;border-radius:99px;background:var(--soft);overflow:hidden}.impact-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#22c55e,#f59e0b,#a855f7)}
+.done-badge{display:block;padding:3px 6px;border-radius:7px;background:rgba(16,185,129,.12);color:#07845a;font-weight:700;text-align:center;white-space:nowrap}
+.p7{background:rgba(168,85,247,.14)!important;color:#7e22ce!important}.p6{background:rgba(99,102,241,.13)!important;color:#4f46e5!important}.p5{background:rgba(14,165,233,.13)!important;color:#0369a1!important}.p4{background:rgba(245,158,11,.14)!important;color:#a16207!important}.p3{background:rgba(249,115,22,.13)!important;color:#c2410c!important}.p2,.p1,.p0{background:rgba(209,31,71,.10)!important;color:#b91c4b!important}
 .off{opacity:.45}.row .x{padding:2px;border:0;color:var(--mute)}
 .g7{color:#0a8a55!important}.g6,.g5{color:var(--acc)!important}.g4,.g3{color:#b76b00!important}.g2,.g1,.g0{color:var(--warn)!important}
 .p{text-align:center;font-weight:700}
@@ -83,7 +87,7 @@ try{const s=JSON.parse(localStorage.getItem('gpa-v2'));s&&s.forEach((a,i)=>{if(D
 D.forEach((_,i)=>$('ky').add(new Option('Kỳ '+(i+1),i)));$('ky').value=2;
 [3,4,5,6].forEach(i=>$('floor').add(new Option(L[i],i)));$('floor').value=5;
 const grade=d=>{let i=7;while(+d<MIN[i])i--;return i},has=x=>x.d!=='';
-function tags(n){let h=/tự chọn|tiếng anh/i.test(n)?'<span class="tag e">Tự chọn</span>':'<span class="tag">Bắt buộc</span>';
+function tags(n){let h=/tự chọn|tiếng anh/i.test(n)?'<span class="tag e" title="Môn tự chọn">Tự chọn</span>':'<span class="tag mandatory" title="Môn bắt buộc"><span class="tag-dot"></span><span class="tag-label">Bắt buộc</span></span>';
  if(/Lịch sử Đảng|Tư tưởng/.test(n))h+='<span class="tag s">Kỳ xuân</span>';
  if(/liên văn hóa|Pháp luật/.test(n))h+='<span class="tag s">Kỳ hè</span>';return h}
 function draw(){
@@ -95,7 +99,7 @@ function draw(){
 <select data-l="${j}" id="l${j}" ${z} aria-label="Điểm chữ"><option value="">--</option>${L.map((l,i)=>`<option value="${i}">${l}</option>`).reverse().join('')}</select>
 <span class="p" id="p${j}"></span>
 <select data-k="${j}" aria-label="Độ khó">${['Dễ','Vừa','Khó'].map((t,i)=>`<option value="${i}" ${x.k==i?'selected':''}>${t}</option>`).join('')}</select>
-<span class="p" id="r${j}"></span><button class="x" data-del="${j}" aria-label="Xóa môn">×</button></div>`}).join('');
+<div class="target-cell"><span class="target-badge" id="r${j}"></span><span class="impact-bar" title="Tác động điểm của môn này"><i id="i${j}"></i></span></div><button class="x" data-del="${j}" aria-label="Xóa môn">×</button></div>`}).join('');
  calc();
 }
 function solve(open,need,floor,cost){
@@ -132,7 +136,30 @@ function calc(){
  }
  if(miss)msg+=` <span class="bad">${miss} môn kỳ trước chưa có điểm nên không được tính.</span>`;
  $('need').textContent=avg;$('needn').textContent=`${oc} tín chưa có điểm`;$('msg').innerHTML=msg;
- cur.forEach((x,j)=>{const i=open.indexOf(x),e=$('r'+j),g=plan&&i>=0?plan[i]:null;e.textContent=g===null?'':`${L[g]} (≥${MIN[g]})`;e.className=g===null?'p':'p g'+g});
+ cur.forEach((x,j)=>{
+  const i=open.indexOf(x),e=$('r'+j),bar=$('i'+j);
+  if(has(x)){
+   e.textContent='✓ Đã xong';e.className='done-badge';e.title=`Đã có điểm: ${(+x.d).toFixed(1)} hệ 10`;
+   bar.style.width='0';
+   bar.parentElement.title='Môn đã có điểm không còn tác động đến phần gợi ý';
+   return;
+  }
+  const g=plan&&i>=0?plan[i]:null;
+  if(g===null){
+   e.textContent='';e.className='target-badge';e.title='';
+   bar.style.width='0';bar.parentElement.title='Chưa có gợi ý cho môn này';
+   return;
+  }
+  e.textContent=`${L[g]} (≥${MIN[g]})`;e.className=`target-badge p${g}`;e.title=`Gợi ý cho môn ${x.n}: cần đạt ${L[g]}`;
+  const gain=P[7]-P[g],impact=gain*(x.c/(dc+oc));
+  const maxImpact=Math.max(...open.map((o,n)=>{
+   const pg=plan&&n>=0?plan[n]:null;
+   return pg===null?0:(P[7]-P[pg])*o.c/(dc+oc);
+  }),.01);
+  bar.style.width=`${Math.round(Math.min(100,impact/maxImpact*100))}%`;
+  bar.parentElement.title=gain<=0?'Đã ở mức cao nhất: A':`Nếu đạt A thay vì ${L[g]} → GPA +${impact.toFixed(2)}`;
+  e.title=bar.parentElement.title;
+ });
  try{localStorage.setItem('gpa-v2',JSON.stringify(D))}catch(e){}
 }
 document.addEventListener('input',e=>{const t=e.target,c=D[$('ky').value],q=t.dataset;
