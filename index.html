@@ -9,6 +9,7 @@
 <link rel="apple-touch-icon" href="icons/dog-icon-180.png">
 <link rel="manifest" href="manifest.webmanifest?v=2">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
 <style>
 :root{--bg:#f4f6fa;--card:#fff;--ink:#14203a;--mute:#66728a;--line:#e4e8f0;--soft:#f1f4f9;--acc:#0b66d8;--warn:#d11f47;--on-acc:#fff;color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1626;--card:#19233a;--ink:#e8edf7;--mute:#9aa8c2;--line:#2d3a57;--soft:#222e49;--acc:#6db0ff;--warn:#ff8a9e;--on-acc:#0f1626;color-scheme:dark}}
@@ -22,6 +23,7 @@ button,select,input{font:inherit;color:var(--ink);background:var(--card);border:
 button{cursor:pointer}.on{color:var(--acc);font-weight:700;border-color:var(--acc)}#reset{color:var(--warn);background:linear-gradient(135deg,var(--card),rgba(209,31,71,.045))}
 button:hover{border-color:var(--acc);box-shadow:0 4px 12px rgba(11,102,216,.12);transform:translateY(-1px)}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid rgba(11,102,216,.2);outline-offset:1px;border-color:var(--acc)}
+.u039 button:hover,.u047 button:hover,.u031 button:hover{box-shadow:none;transform:none}
 .actions #add{background:var(--acc);border-color:var(--acc);color:var(--on-acc);font-weight:700}
 label{display:flex;flex-direction:column;font-size:13px;color:var(--mute)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow-x:auto;box-shadow:0 6px 20px rgba(20,32,58,.045)}
@@ -41,6 +43,50 @@ label{display:flex;flex-direction:column;font-size:13px;color:var(--mute)}
 #msg{margin:0 0 6px;font-weight:500}
 table{width:100%;border-collapse:collapse}td,th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}th{background:var(--soft);color:var(--mute);font-size:13px}
 @media(max-width:600px){.kpis{grid-template-columns:1fr 1fr}}
+/* Element: Sliding pill tabs. Ported tab control only; the fixed-size media panel is intentionally omitted. */
+.u039{position:relative;width:340px;max-width:100%}
+.u039-label,.u047-label,.u031-label{display:block;margin:0 2px 7px;font-size:12.5px;font-weight:700;color:var(--ux-ink-3)}
+.u039-native,.u047-native,.u031-native{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.u039-tabs{position:relative;display:flex;width:100%;max-width:100%;overflow-x:auto;padding:5px;border-radius:999px;background:var(--ux-surface);box-shadow:0 0 0 1px var(--ux-line);scrollbar-width:thin}
+.u039-pill{position:absolute;left:0;top:5px;bottom:5px;width:var(--w,62px);border-radius:999px;background:var(--ux-ink);transform:translateX(var(--x,5px));box-shadow:0 8px 16px -10px var(--ux-shadow-strong);transition:transform .5s var(--ux-spring),width .5s var(--ux-spring);pointer-events:none}
+.u039-tab{position:relative;flex:0 0 62px;height:42px;border:0;padding:0;border-radius:999px;background:none;font-size:14px;font-weight:680;color:var(--ux-ink-2);white-space:nowrap;transition:color .35s var(--ux-ease)}
+.u039-tab[aria-selected="true"]{color:var(--ux-page)}
+.u039-tab:focus-visible{outline:2px solid var(--ux-accent);outline-offset:2px}
+.u039-panel{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+
+/* Element: Period segmented control. Ported segmented knob only. */
+.u047{position:relative;width:350px;max-width:100%}
+.u047-seg{position:relative;display:grid;grid-template-columns:repeat(var(--count,2),minmax(0,1fr));max-width:100%;padding:4px;border-radius:16px;background:var(--ux-surface-2)}
+.u047-knob{position:absolute;top:4px;bottom:4px;left:var(--l,4px);right:var(--r,4px);border-radius:12px;background:var(--ux-surface);box-shadow:0 4px 12px -6px var(--ux-shadow-strong),0 0 0 1px var(--ux-line);pointer-events:none}
+.u047-seg.go-r .u047-knob{transition:right .3s var(--ux-ease),left .5s var(--ux-spring) .07s}
+.u047-seg.go-l .u047-knob{transition:left .3s var(--ux-ease),right .5s var(--ux-spring) .07s}
+.u047-opt{position:relative;min-width:0;height:38px;border:0;padding:0 4px;border-radius:12px;background:none;font-size:14px;font-weight:680;color:var(--ux-ink-3);transition:color .3s,transform .3s var(--ux-spring)}
+.u047-opt:hover{color:var(--ux-ink-2)}
+.u047-opt:active{transform:scale(.94)}
+.u047-opt[aria-checked="true"]{color:var(--ux-ink)}
+.u047-opt:focus-visible{outline:2px solid var(--ux-accent);outline-offset:1px}
+
+/* Element: Custom select listbox. Ported compact listbox control. */
+.u031{position:relative;width:340px;max-width:100%}
+.u031-f{position:relative}
+.u031-lab{display:block;margin:0 2px 7px;font-size:12.5px;font-weight:700;color:var(--ux-ink-3)}
+.u031-btn{display:flex;align-items:center;gap:12px;width:100%;max-width:100%;height:56px;padding:0 14px;border:0;border-radius:16px;background:var(--ux-surface-2);color:var(--ux-ink);text-align:left;box-shadow:inset 0 0 0 1.5px transparent;transition:box-shadow .25s var(--ux-ease),background-color .25s}
+.u031-btn:hover{box-shadow:inset 0 0 0 1.5px var(--ux-line-2)}
+.u031-btn:focus-visible,.u031.is-open .u031-btn[aria-expanded="true"]{outline:0;background:var(--ux-surface);box-shadow:inset 0 0 0 2px var(--ux-accent),0 0 0 5px var(--ux-accent-soft)}
+.u031-flag{width:30px;height:30px;flex:none;border-radius:9px;display:grid;place-items:center;font-size:10.5px;font-weight:800;letter-spacing:.02em;color:var(--ux-accent-ink);background:var(--ux-grad)}
+.u031-v{flex:1;min-width:0}
+.u031-v b{display:block;font-size:15.5px;font-weight:680}
+.u031-v small{display:block;font-size:12px;color:var(--ux-ink-3)}
+.u031-car{width:18px;height:18px;fill:none;stroke:var(--ux-ink-3);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .45s var(--ux-spring)}
+.u031-btn[aria-expanded="true"] .u031-car{transform:rotate(180deg)}
+.u031-list{position:absolute;z-index:5;left:0;right:0;top:calc(100% + 8px);margin:0;padding:6px;list-style:none;border-radius:18px;background:var(--ux-surface);box-shadow:0 0 0 1px var(--ux-line-2),0 28px 56px -24px var(--ux-shadow-strong);transform-origin:50% 0;outline:none;opacity:0;transform:translateY(-6px) scaleY(.92);visibility:hidden;transition:opacity .2s var(--ux-ease),transform .4s var(--ux-spring),visibility 0s .4s}
+.u031-list.is-open{opacity:1;transform:none;visibility:visible;transition:opacity .2s var(--ux-ease),transform .45s var(--ux-spring)}
+.u031-hl{position:absolute;left:6px;right:6px;top:6px;height:46px;border-radius:12px;background:var(--ux-surface-2);transform:translateY(calc(var(--i,0) * 46px));transition:transform .35s var(--ux-spring);pointer-events:none}
+.u031-o{position:relative;display:flex;align-items:center;gap:12px;height:46px;padding:0 10px;border-radius:12px;cursor:pointer;font-size:14.5px;font-weight:620}
+.u031-o .u031-flag{width:26px;height:26px;border-radius:8px;font-size:9.5px}
+.u031-o small{margin-left:4px;font-size:12px;font-weight:500;color:var(--ux-ink-3)}
+.u031-ck{margin-left:auto;width:18px;height:18px;fill:none;stroke:var(--ux-accent);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;opacity:0;transform:scale(.4);transition:opacity .2s,transform .4s var(--ux-spring)}
+.u031-o[aria-selected="true"] .u031-ck{opacity:1;transform:none}
 </style>
 </head>
 <body>
@@ -49,10 +95,14 @@ table{width:100%;border-collapse:collapse}td,th{padding:8px 10px;border-bottom:1
 <div class="bar"><button id="tbl">Bảng quy đổi</button><button id="reset">Khôi phục gốc</button></div></header>
 <div class="card" id="conv" hidden></div>
 <div class="bar">
-<label>Học kỳ<select id="ky"></select></label>
-<label>Mục tiêu áp dụng cho<select id="mode"><option value="ky">GPA riêng kỳ này</option><option value="tl">GPA tích lũy đến kỳ này</option></select></label>
-<label>Cách gợi ý<select id="plan"><option value="0">Học đều các môn</option><option value="1" selected>Dồn sức vào môn dễ</option><option value="2">Ít môn phải đạt A nhất</option></select></label>
-<label>Thấp nhất chấp nhận<select id="floor"></select></label></div>
+<!-- Lucian UX/UI Prompt #039 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#039 -->
+<div class="ux u039"><label class="u039-label" for="ky">Học kỳ</label><select class="u039-native" id="ky" aria-hidden="true" tabindex="-1"></select><div class="u039-tabs" role="tablist" aria-label="Học kỳ"><span class="u039-pill" aria-hidden="true"></span></div><div class="u039-panel" role="tabpanel" tabindex="-1" aria-live="polite"></div></div>
+<!-- Lucian UX/UI Prompt #047 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#047 -->
+<div class="ux u047"><label class="u047-label" for="mode">Mục tiêu áp dụng cho</label><select class="u047-native" id="mode" aria-hidden="true" tabindex="-1"><option value="ky">GPA riêng kỳ này</option><option value="tl">GPA tích lũy đến kỳ này</option></select><div class="u047-seg" role="radiogroup" aria-label="Mục tiêu áp dụng cho"><span class="u047-knob" aria-hidden="true"></span></div></div>
+<!-- Lucian UX/UI Prompt #047 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#047 -->
+<div class="ux u047"><label class="u047-label" for="plan">Cách gợi ý</label><select class="u047-native" id="plan" aria-hidden="true" tabindex="-1"><option value="0">Học đều các môn</option><option value="1" selected>Dồn sức vào môn dễ</option><option value="2">Ít môn phải đạt A nhất</option></select><div class="u047-seg" role="radiogroup" aria-label="Cách gợi ý"><span class="u047-knob" aria-hidden="true"></span></div></div>
+<!-- Lucian UX/UI Prompt #031 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#031 -->
+<div class="ux u031"><label class="u031-lab" id="floor-label" for="floor">Thấp nhất chấp nhận</label><select class="u031-native" id="floor" aria-hidden="true" tabindex="-1"></select><div class="u031-f"><button class="u031-btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="floor-label floor-current"><span class="u031-flag" aria-hidden="true">G</span><span class="u031-v"><b id="floor-current"></b><small>Điểm tối thiểu</small></span><svg class="u031-car" viewBox="0 0 18 18" aria-hidden="true"><path d="M4.5 7l4.5 4.5L13.5 7"/></svg></button><ul class="u031-list" role="listbox" tabindex="-1" aria-label="Thấp nhất chấp nhận"><li class="u031-hl" role="presentation" aria-hidden="true"></li></ul></div></div></div>
 <div class="kpis">
 <div class="card kpi">GPA hiện tại của kỳ<b id="cur"></b><span class="mute" id="curn"></span></div>
 <div class="card kpi">GPA tích lũy<b id="cum"></b><span class="mute" id="cumn"></span></div>
@@ -82,7 +132,128 @@ let removed=null,armed=false;
 try{const s=JSON.parse(localStorage.getItem('gpa-v2'));s&&s.forEach((a,i)=>{if(D[i]){a.forEach((x,j)=>{if(D[i][j]&&normalizeName(x.n)===normalizeName(D[i][j].n))x.n=D[i][j].n});D[i]=a}})}catch(e){}
 D.forEach((_,i)=>$('ky').add(new Option('Kỳ '+(i+1),i)));$('ky').value=2;
 [3,4,5,6].forEach(i=>$('floor').add(new Option(L[i],i)));$('floor').value=5;
+setupSemesterTabs();setupSegmentedControl('mode','Mục tiêu áp dụng cho');setupSegmentedControl('plan','Cách gợi ý');setupFloorListbox();
 const grade=d=>{let i=7;while(+d<MIN[i])i--;return i},has=x=>x.d!=='';
+function setControlValue(select,value){select.value=value;select.dispatchEvent(new Event('input',{bubbles:true}))}
+function setupSemesterTabs(){
+ const root=document.querySelector('.u039'),select=$('ky'),tabs=root.querySelector('.u039-tabs'),pill=root.querySelector('.u039-pill'),panel=root.querySelector('.u039-panel'),buttons=[];
+ const panelId='semester-panel';
+ panel.id=panelId;
+ Array.from(select.options).forEach((option,i)=>{
+  const button=document.createElement('button');
+  button.type='button';button.className='u039-tab';button.setAttribute('role','tab');button.setAttribute('aria-controls',panelId);button.textContent=option.textContent;button.tabIndex=-1;
+  button.addEventListener('click',()=>choose(i,false));
+  button.addEventListener('keydown',e=>{
+   let next=i;
+   if(e.key==='ArrowRight'||e.key==='ArrowDown')next=(i+1)%buttons.length;
+   else if(e.key==='ArrowLeft'||e.key==='ArrowUp')next=(i+buttons.length-1)%buttons.length;
+   else if(e.key==='Home')next=0;
+   else if(e.key==='End')next=buttons.length-1;
+   else return;
+   e.preventDefault();choose(next,true);
+  });
+  buttons.push(button);tabs.appendChild(button);
+ });
+ function move(animate){
+  const button=buttons[select.selectedIndex];
+  if(!button)return;
+  if(!animate)pill.style.transition='none';
+  pill.style.setProperty('--x',button.offsetLeft+'px');
+  pill.style.setProperty('--w',button.offsetWidth+'px');
+  const left=button.offsetLeft,right=left+button.offsetWidth;
+  if(left<tabs.scrollLeft)tabs.scrollLeft=left;
+  else if(right>tabs.scrollLeft+tabs.clientWidth)tabs.scrollLeft=right-tabs.clientWidth;
+  if(!animate){void pill.offsetWidth;pill.style.transition=''}
+ }
+ function choose(i,focus){
+  setControlValue(select,select.options[i].value);
+  buttons.forEach((button,k)=>{button.setAttribute('aria-selected',String(k===i));button.tabIndex=k===i?0:-1});
+  panel.textContent=select.options[i].textContent;
+  move(true);
+  if(focus)buttons[i].focus();
+ }
+ buttons[select.selectedIndex].setAttribute('aria-selected','true');buttons[select.selectedIndex].tabIndex=0;
+ panel.textContent=select.options[select.selectedIndex].textContent;
+ move(false);window.addEventListener('resize',()=>move(false));
+}
+function setupSegmentedControl(id,ariaLabel){
+ const root=document.querySelector(id==='mode'?'.u047':'#plan')?.closest('.u047');
+ const select=$(id),seg=root.querySelector('.u047-seg'),knob=root.querySelector('.u047-knob'),buttons=[];
+ seg.setAttribute('aria-label',ariaLabel);
+ seg.style.setProperty('--count',select.options.length);
+ Array.from(select.options).forEach((option,i)=>{
+  const button=document.createElement('button');
+  button.type='button';button.className='u047-opt';button.setAttribute('role','radio');button.textContent=option.textContent;button.tabIndex=-1;
+  button.addEventListener('click',()=>choose(i,false));
+  button.addEventListener('keydown',e=>{
+   let next=i;
+   if(e.key==='ArrowRight'||e.key==='ArrowDown')next=(i+1)%buttons.length;
+   else if(e.key==='ArrowLeft'||e.key==='ArrowUp')next=(i+buttons.length-1)%buttons.length;
+   else if(e.key==='Home')next=0;
+   else if(e.key==='End')next=buttons.length-1;
+   else return;
+   e.preventDefault();choose(next,true);
+  });
+  buttons.push(button);seg.appendChild(button);
+ });
+ function move(animate,direction){
+  const button=buttons[select.selectedIndex];
+  if(!button)return;
+  if(!animate)knob.style.transition='none';
+  seg.classList.toggle('go-r',direction>0);seg.classList.toggle('go-l',direction<0);
+  const left=button.offsetLeft;
+  knob.style.setProperty('--l',left+'px');
+  knob.style.setProperty('--r',(seg.clientWidth-left-button.offsetWidth)+'px');
+  if(!animate){void knob.offsetWidth;knob.style.transition=''}
+ }
+ function choose(i,focus){
+  const old=select.selectedIndex;
+  setControlValue(select,select.options[i].value);
+  buttons.forEach((button,k)=>{button.setAttribute('aria-checked',String(k===i));button.tabIndex=k===i?0:-1});
+  move(true,i>old?1:i<old?-1:0);
+  if(focus)buttons[i].focus();
+ }
+ buttons[select.selectedIndex].setAttribute('aria-checked','true');buttons[select.selectedIndex].tabIndex=0;
+ move(false,0);window.addEventListener('resize',()=>move(false,0));
+}
+function setupFloorListbox(){
+ const root=document.querySelector('.u031'),select=$('floor'),button=root.querySelector('.u031-btn'),value=root.querySelector('.u031-v b'),list=root.querySelector('.u031-list'),highlight=root.querySelector('.u031-hl'),options=[];
+ let active=select.selectedIndex,typed='',typeTimer=0;
+ function mark(){highlight.style.setProperty('--i',active);list.setAttribute('aria-activedescendant',options[active].id)}
+ function close(refocus){root.classList.remove('is-open');button.setAttribute('aria-expanded','false');list.classList.remove('is-open');if(refocus)button.focus({preventScroll:true})}
+ function open(){root.classList.add('is-open');button.setAttribute('aria-expanded','true');list.classList.add('is-open');active=select.selectedIndex;mark();list.focus({preventScroll:true})}
+ function choose(i){
+  setControlValue(select,select.options[i].value);active=i;value.textContent=select.options[i].textContent;
+  options.forEach((option,k)=>option.setAttribute('aria-selected',String(k===i)));
+  close(true);
+ }
+ Array.from(select.options).forEach((option,i)=>{
+  const item=document.createElement('li');item.className='u031-o';item.id='floor-option-'+i;item.setAttribute('role','option');item.setAttribute('aria-selected',String(i===active));
+  const marker=document.createElement('span');marker.className='u031-flag';marker.setAttribute('aria-hidden','true');marker.textContent='G';item.append(marker,document.createTextNode(option.textContent));
+  const check=document.createElementNS('http://www.w3.org/2000/svg','svg');check.setAttribute('class','u031-ck');check.setAttribute('viewBox','0 0 18 18');check.setAttribute('aria-hidden','true');
+  const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d','M4 9.5l3.5 3.5L14 6');check.appendChild(path);item.appendChild(check);
+  item.addEventListener('pointermove',()=>{active=i;mark()});item.addEventListener('click',()=>choose(i));options.push(item);list.appendChild(item);
+ });
+ value.textContent=select.options[active].textContent;
+ button.setAttribute('aria-controls','floor-list');list.id='floor-list';
+ button.addEventListener('click',()=>list.classList.contains('is-open')?close(true):open());
+ button.addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();open()}
+  else if(e.key==='Escape'&&list.classList.contains('is-open')){e.preventDefault();close(true)}
+ });
+ list.addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'){e.preventDefault();active=Math.min(options.length-1,active+1);mark()}
+  else if(e.key==='ArrowUp'){e.preventDefault();active=Math.max(0,active-1);mark()}
+  else if(e.key==='Home'){e.preventDefault();active=0;mark()}
+  else if(e.key==='End'){e.preventDefault();active=options.length-1;mark()}
+  else if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(active)}
+  else if(e.key==='Escape'){e.preventDefault();close(true)}
+  else if(e.key==='Tab')close(false);
+  else if(e.key.length===1){typed+=e.key.toLowerCase();clearTimeout(typeTimer);typeTimer=setTimeout(()=>typed='',600);const hit=Array.from(select.options).findIndex(option=>option.textContent.toLowerCase().startsWith(typed));if(hit>=0){active=hit;mark()}}
+ });
+ list.addEventListener('blur',()=>setTimeout(()=>{if(!root.contains(document.activeElement))close(false)},0));
+ document.addEventListener('pointerdown',e=>{if(root.isConnected&&list.classList.contains('is-open')&&!root.contains(e.target))close(false)});
+}
 function tags(n){let h=/tự chọn|tiếng anh/i.test(n)?'<span class="tag e">Tự chọn</span>':'<span class="tag">Bắt buộc</span>';
  if(/Lịch sử Đảng|Tư tưởng/.test(n))h+='<span class="tag s">Kỳ xuân</span>';
  if(/liên văn hóa|Pháp luật/.test(n))h+='<span class="tag s">Kỳ hè</span>';return h}
