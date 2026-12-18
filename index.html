@@ -21,12 +21,15 @@ header,.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}header{justi
 button,select,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
 button{cursor:pointer}.on{color:var(--acc);font-weight:700;border-color:var(--acc)}#reset{color:var(--warn)}
 label{display:flex;flex-direction:column;font-size:13px;color:var(--mute)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow-x:auto}
-.row{display:grid;grid-template-columns:18px minmax(200px,1fr) 56px 76px 68px 34px 74px 92px 26px;gap:8px;align-items:center;padding:4px 10px;border-bottom:1px solid var(--line);min-width:780px}
-.row>input,.row>select{width:100%;text-align:center;font-weight:700;padding:3px;border-radius:7px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.row{display:grid;grid-template-columns:18px minmax(160px,1fr) 58px 76px 68px 38px 72px 92px 26px;gap:7px;align-items:center;padding:6px 9px;border-bottom:1px solid var(--line);min-width:0}
+.row>input,.row>select{width:100%;min-width:0;text-align:center;font-weight:700;padding:5px 3px;border-radius:8px}
 .row input[type=checkbox]{width:16px;height:16px;accent-color:var(--acc)}
-.row.h{font-size:12px;color:var(--mute);text-align:center;padding:6px 10px}
-.nm{display:flex;gap:6px;align-items:center;min-width:0}.row .name{flex:1;min-width:0;border:0;background:none;padding:2px 0;text-overflow:ellipsis}
+.row.h{font-size:12px;color:var(--mute);text-align:center;padding:8px 10px;background:var(--soft)}
+.nm{display:flex;gap:6px;align-items:center;min-width:0}.row .name{flex:1;min-width:0;border:0;background:none;padding:3px 0;text-overflow:ellipsis}
+.field{display:flex;flex-direction:column;gap:3px;min-width:0}.field>span{display:none}.field input,.field select{width:100%;min-width:0;text-align:center;font-weight:700;padding:6px 3px;border-radius:8px}
+.topbar{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:12px}.topbar label{flex:1 1 150px}.topbar select{width:100%;margin-top:4px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
 .tag{font-size:11px;padding:1px 6px;border-radius:5px;background:var(--soft);color:var(--mute);white-space:nowrap}
 .tag.e{color:#8b3fd9}.tag.s{color:#d11f7a}
 .off{opacity:.45}.row .x{padding:2px;border:0;color:var(--mute)}
@@ -35,7 +38,54 @@ label{display:flex;flex-direction:column;font-size:13px;color:var(--mute)}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}.kpi{padding:8px 14px}.kpi b{display:block;font-size:30px;line-height:1.2;color:var(--acc)}.kpi input{font-size:28px;font-weight:700;width:100%;padding:0 8px;color:var(--acc)}
 #msg{margin:0 0 6px;font-weight:500}
 table{width:100%;border-collapse:collapse}td,th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
-@media(max-width:600px){.kpis{grid-template-columns:1fr 1fr}}
+button,select,input{max-width:100%}
+button{min-height:38px}
+.kpi{min-width:0}
+.kpi b{overflow-wrap:anywhere}
+@media(max-width:760px){
+ main{padding:12px 10px}
+ header{align-items:flex-start}
+ header>div:first-child{width:100%}
+ header .bar{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ header .bar button{width:100%;padding:8px 5px;font-size:13px}
+ .topbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .topbar label{min-width:0;font-size:12px}
+ .topbar select{font-size:13px;padding:8px 5px}
+ .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .kpi{padding:10px}
+ .kpi b{font-size:23px}
+ .kpi input{font-size:22px}
+ .row.h{display:none}
+ .row:not(.h){grid-template-columns:20px minmax(0,1fr) 28px;grid-template-areas:
+  "check name del"
+  "credits score letter"
+  "points difficulty target";
+  gap:8px 7px;padding:11px 9px;border:1px solid var(--line);border-radius:12px;margin:8px}
+ .row>input[type=checkbox]{grid-area:check;align-self:center}
+ .row .nm{grid-area:name;flex-wrap:wrap}
+ .row .name{font-size:14px;font-weight:700}
+ .row .x{grid-area:del;justify-self:end;color:var(--warn);font-size:17px}
+ .row .credits{grid-area:credits}
+ .row .score{grid-area:score}
+ .row .letter{grid-area:letter}
+ .row .points{grid-area:points}
+ .row .difficulty{grid-area:difficulty}
+ .row .target-grade{grid-area:target}
+ .row .field>span{display:block;font-size:11px;color:var(--mute);text-align:left}
+ .row .field input,.row .field select{font-size:14px;padding:7px 4px}
+ .row .p{align-self:end;text-align:center;padding:7px 2px;background:var(--soft);border-radius:8px;min-height:34px}
+ #msg{padding:8px 10px;border-radius:10px;background:var(--soft)}
+ #conv{overflow-x:auto}
+ table{min-width:260px}
+}
+@media(max-width:380px){
+ h1{font-size:20px}
+ .kpi b{font-size:20px}
+ .kpi{padding:8px}
+ .topbar{grid-template-columns:1fr 1fr}
+ .row:not(.h){gap:7px 5px;padding:9px 7px}
+ .tag{font-size:10px}
+}
 </style>
 </head>
 <body>
@@ -43,7 +93,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:8px 10px;border-bottom:1
 <header><div class="brand"><img class="brand-icon" src="icons/dog-icon-192.png" alt=""><div><h1>GPA Simulator</h1><div class="mute" id="count"></div></div></div>
 <div class="bar"><button id="tbl">Bảng quy đổi</button><button id="reset">Khôi phục gốc</button></div></header>
 <div class="card" id="conv" hidden></div>
-<div class="bar">
+<div class="bar topbar">
 <label>Học kỳ<select id="ky"></select></label>
 <label>Mục tiêu áp dụng cho<select id="mode"><option value="ky">GPA riêng kỳ này</option><option value="tl">GPA tích lũy đến kỳ này</option></select></label>
 <label>Cách gợi ý<select id="plan"><option value="0">Học đều các môn</option><option value="1" selected>Dồn sức vào môn dễ</option><option value="2">Ít môn phải đạt A nhất</option></select></label>
@@ -55,7 +105,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:8px 10px;border-bottom:1
 <div class="card kpi">Môn còn lại cần trung bình<b id="need"></b><span class="mute" id="needn"></span></div></div>
 <div id="msg" aria-live="polite"></div>
 <div class="card" id="rows"></div>
-<p class="bar"><button id="add">Thêm môn</button><button id="undo" hidden>Hoàn tác xoá</button></p>
+<p class="bar actions"><button id="add">＋ Thêm môn</button><button id="undo" hidden>↶ Hoàn tác xoá</button></p>
 <p class="mute" style="margin:0">Bỏ tích để không tính môn đó. Chọn điểm chữ sẽ điền điểm hệ 10 thấp nhất của mức đó. “Dễ, Vừa, Khó” dùng cho phần gợi ý.</p>
 </main>
 <script>
@@ -85,12 +135,12 @@ function draw(){
  $('rows').innerHTML='<div class="row h"><span></span><span>Môn học</span><span>Tín chỉ</span><span>Hệ 10</span><span>Điểm chữ</span><span>Hệ 4</span><span>Độ khó</span><span>Cần đạt</span><span></span></div>'+D[$('ky').value].map((x,j)=>{const z=x.off?'disabled':'';return `<div class="row ${x.off?'off':''}">
 <input type="checkbox" data-on="${j}" ${x.off?'':'checked'} aria-label="Tính môn này">
 <div class="nm"><input class="name" value="${esc(x.n)}" title="${esc(x.n)}" data-n="${j}" aria-label="Tên môn">${tags(x.n)}</div>
-<input type="number" min="1" value="${x.c}" data-c="${j}" ${z} aria-label="Tín chỉ">
-<input type="number" min="0" max="10" step="0.1" value="${x.d}" data-j="${j}" ${z} aria-label="Điểm hệ 10">
-<select data-l="${j}" id="l${j}" ${z} aria-label="Điểm chữ"><option value="">--</option>${L.map((l,i)=>`<option value="${i}">${l}</option>`).reverse().join('')}</select>
-<span class="p" id="p${j}"></span>
-<select data-k="${j}" aria-label="Độ khó">${['Dễ','Vừa','Khó'].map((t,i)=>`<option value="${i}" ${x.k==i?'selected':''}>${t}</option>`).join('')}</select>
-<span class="p" id="r${j}"></span><button class="x" data-del="${j}" aria-label="Xóa môn">×</button></div>`}).join('');
+<label class="field credits"><span>Tín chỉ</span><input type="number" min="1" value="${x.c}" data-c="${j}" ${z} aria-label="Tín chỉ"></label>
+<label class="field score"><span>Điểm hệ 10</span><input type="number" min="0" max="10" step="0.1" value="${x.d}" data-j="${j}" ${z} aria-label="Điểm hệ 10" placeholder="--"></label>
+<label class="field letter"><span>Điểm chữ</span><select data-l="${j}" id="l${j}" ${z} aria-label="Điểm chữ"><option value="">--</option>${L.map((l,i)=>`<option value="${i}">${l}</option>`).reverse().join('')}</select></label>
+<span class="p points" id="p${j}"></span>
+<label class="field difficulty"><span>Độ khó</span><select data-k="${j}" aria-label="Độ khó">${['Dễ','Vừa','Khó'].map((t,i)=>`<option value="${i}" ${x.k==i?'selected':''}>${t}</option>`).join('')}</select></label>
+<span class="p target-grade" id="r${j}"></span><button class="x" data-del="${j}" aria-label="Xóa môn">✕</button></div>`}).join('');
  calc();
 }
 function solve(open,need,floor,cost){
